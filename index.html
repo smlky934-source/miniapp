@@ -55,6 +55,54 @@
           color-scheme: dark;
         }
       }
+      /* ----- پوشش بارگذاری (splash) ----- */
+      #splash {
+        position: fixed; inset: 0; z-index: 9999;
+        background: var(--bg);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; text-align: center; padding: 24px;
+        transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+      }
+      body.ready #splash { opacity: 0; visibility: hidden; pointer-events: none; }
+      #splash .ring {
+        width: 92px; height: 92px; border-radius: 50%;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 44px;
+        box-shadow: var(--shadow);
+        animation: splashPulse 1.6s ease-in-out infinite;
+      }
+      @keyframes splashPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.07); }
+      }
+      #splash .ttl { font-size: 20px; font-weight: 800; color: var(--ink); }
+      #splash .sub2 { font-size: 13px; color: var(--ink-soft); }
+      #splash .bar {
+        width: 168px; height: 6px; border-radius: 99px;
+        background: var(--surface-2); overflow: hidden; direction: ltr;
+      }
+      #splash .bar i {
+        display: block; height: 100%; width: 40%; border-radius: 99px;
+        background: var(--accent);
+        animation: splashBar 1.15s ease-in-out infinite;
+      }
+      @keyframes splashBar {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(280%); }
+      }
+      #splash .dots { display: flex; gap: 6px; direction: ltr; }
+      #splash .dots i {
+        width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+        animation: splashDot 1.2s ease-in-out infinite;
+      }
+      #splash .dots i:nth-child(2) { animation-delay: 0.15s; }
+      #splash .dots i:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes splashDot {
+        0%, 100% { transform: translateY(0); opacity: 0.45; }
+        50% { transform: translateY(-6px); opacity: 1; }
+      }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
       body {
@@ -530,6 +578,22 @@
 
   </head>
   <body>
+    <div id="splash" role="status" aria-label="در حال بارگذاری">
+      <div class="ring">🤖</div>
+      <div class="ttl">ربات ادمین کانال</div>
+      <div class="bar"><i></i></div>
+      <div class="sub2">یه لحظه داش، داریم آماده‌ت می‌کنیم…</div>
+      <div class="dots"><i></i><i></i><i></i></div>
+    </div>
+    <script>
+      // پوشش بارگذاری: به‌محض آماده‌شدن اپ کنار می‌رود؛ سقف اطمینان ۴ ثانیه.
+      // وقتی از پوستهٔ سبک (/miniapp) لود شده باشیم، لودینگ با خود پوسته است.
+      if (window.__SHELL__) { document.body.classList.add("ready"); }
+      setTimeout(function () { document.body.classList.add("ready"); }, 4000);
+      window.addEventListener("load", function () {
+        setTimeout(function () { document.body.classList.add("ready"); }, 200);
+      });
+    </script>
     <main class="wrap">
 
       <!-- ======== Welcome ======== -->
@@ -578,13 +642,13 @@
           </div>
           <h2>🎛 کنترل ربات</h2>
           <div class="field">
-            <span class="lbl">نوع محتوا</span>
+            <span class="lbl">قالب پست</span>
             <div class="opt-cards" id="modeCards">
-              <button type="button" class="opt" data-mmode="news"><b>📰 فقط خبر</b></button>
-              <button type="button" class="opt" data-mmode="prompt"><b>🎨 فقط پرامپت عکس</b></button>
-              <button type="button" class="opt" data-mmode="both"><b>🔀 هر دو</b></button>
+              <button type="button" class="opt" data-mmode="text"><b>📝 پست متنی</b></button>
+              <button type="button" class="opt" data-mmode="photo"><b>🖼 پست عکس‌دار</b></button>
+              <button type="button" class="opt" data-mmode="both"><b>🔀 هر سه</b></button>
             </div>
-            <p class="hint">نوع محتوا با «ذخیره تغییرات» در قدم بررسی اعمال می‌شه؛ یکی از صفحه‌های فرم رو باز کن و تا آخر برو.</p>
+            <p class="hint">قالب پست با «ذخیره تغییرات» در قدم بررسی اعمال می‌شه؛ یکی از صفحه‌های فرم رو باز کن و تا آخر برو.</p>
           </div>
           <div class="field">
             <span class="lbl">روشن / خاموش</span>
@@ -648,6 +712,25 @@
           <p class="err" id="sourceErr">حداقل یه منبع لازم دارم، داش.</p>
         </div>
 
+        <div class="field">
+          <span class="lbl">پست‌ها چجوری برن تو کانالت؟</span>
+          <div class="opt-cards" id="formatCards">
+            <button type="button" class="opt" aria-pressed="false" data-pformat="text">
+              <b>📝 پست متنی</b>
+              <span>خبرها فقط به‌صورت متن می‌رن؛ بدون عکس و ویدیو.</span>
+            </button>
+            <button type="button" class="opt" aria-pressed="true" data-pformat="photo">
+              <b>🖼 پست عکس‌دار</b>
+              <span>متن خبر همراه عکس خودِ خبر می‌ره؛ اگه خبر ویدیو داشته باشه، خودِ ویدیو می‌ره.</span>
+            </button>
+            <button type="button" class="opt" aria-pressed="false" data-pformat="both">
+              <b>🔀 هر سه</b>
+              <span>یکی‌درمیان بین هر سه‌تا؛ یه پست متنی، یه پست با رسانه (عکس خبر، یا ویدیوش اگه داشته باشه).</span>
+            </button>
+          </div>
+          <p class="hint">بعداً هم از بخش «مدیریت ربات» می‌تونی عوضش کنی، داش.</p>
+        </div>
+
         <div class="nav">
           <button type="button" class="btn primary" data-next>قدم بعد: کانال من</button>
         </div>
@@ -662,6 +745,7 @@
           <label class="lbl" for="channelId">یوزرنیم یا لینک کانال</label>
           <input type="text" id="channelId" class="ltr" placeholder="@mychannel  یا  t.me/mychannel" autocomplete="off" />
           <p class="hint">معمولاً همون یوزرنیم کافیه، داش. لینک کانال برای انتهای پست‌ها رو هم از روش می‌سازم.</p>
+          <p class="hint">کانالت خصوصیه؟ لینک دعوتش (t.me/+...) رو هم می‌تونی همین‌جا بذاری؛ فقط بدون که از روی لینک دعوت پیداش نمی‌کنم — بعد از ثبت‌نام ربات رو توی کانالت ادمین کن، خودش خودکار کانالت رو وصل می‌کنه. یا آیدی عددی رو پایین بده.</p>
           <p class="err" id="channelErr">این یوزرنیم درست به نظر نمیاد، داش. یه چیزی شبیه ‎@mychannel‎ بنویس یا لینک کانال (t.me/…) رو بچسبون.</p>
           <p class="ok-note" id="channelOk">✓ یوزرنیم کانال قبوله.</p>
         </div>
@@ -1010,6 +1094,21 @@
           if (e.key === "Enter") { e.preventDefault(); document.getElementById("addSource").click(); }
         });
 
+        /* ----- post format cards (single select) ----- */
+        var pformat = "photo";
+        document.getElementById("formatCards").addEventListener("click", function (e) {
+          var b = e.target.closest(".opt");
+          if (!b) return;
+          this.querySelectorAll(".opt").forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          pformat = b.getAttribute("data-pformat");
+        });
+        function pformatText() {
+          if (pformat === "text") return "پست متنی";
+          if (pformat === "both") return "هر سه (متنی، عکس و ویدیو، یکی‌درمیان)";
+          return "پست عکس‌دار";
+        }
+
         /* ----- tone cards (single select) ----- */
         var tone = "خودمانی، مسلط و ادمین‌طور";
         document.getElementById("toneCards").addEventListener("click", function (e) {
@@ -1120,7 +1219,8 @@
           var u = v.replace(/^@/, "");
           return /^[A-Za-z0-9_]{4,}$/.test(u) ? u : null;
         }
-        function validChannel(v) { return !!parseHandle(v); }
+        function isInvite(v) { return /(?:https?:\/\/)?t\.me\/(?:\+|joinchat\/)/.test(String(v || "").trim()); }
+        function validChannel(v) { return !!parseHandle(v) || isInvite(v); }
 
         /* ----- validation per step ----- */
         function validateStep(n) {
@@ -1194,6 +1294,7 @@
           return {
             topics: selectedTexts(topicBox),
             sources: selectedTexts(sourceBox),
+            post_format: pformat,
             channel: num || channelHandleVal(),
             link: num ? "—" : channelLinkVal(),
             tone: toneText(),
@@ -1224,6 +1325,7 @@
           var html = "";
           html += row("موضوع‌ها", esc(c.topics.join("، ")));
           html += row("منبع‌ها", esc(c.sources.join("، ")));
+          html += row("قالب پست", esc(pformatText()));
           html += row("کانال", esc(c.channel), true);
           html += row("لینک انتهای پست", esc(c.link), true);
           html += row("لحن پست‌ها", esc(c.tone));
@@ -1275,6 +1377,7 @@
           var c = collect();
           var slim = {
             topics: c.topics, sources: c.sources, channel: c.channel,
+            post_format: c.post_format,
             tone: c.tone_mode === "auto" ? "" : c.tone, tone_mode: c.tone_mode,
             lenMin: c.lenMin, lenMax: c.lenMax,
             emoji: c.emoji, question: c.question,
@@ -1310,6 +1413,7 @@
             "🤖 فعال‌سازی ربات ادمین کانال",
             "موضوع‌ها: " + c.topics.join("، "),
             "منبع‌ها: " + c.sources.join("، "),
+            "قالب پست: " + pformatText(),
             "کانال: " + c.channel,
             "لینک کانال: " + c.link,
             "لحن: " + c.tone,
@@ -1394,7 +1498,7 @@
           function unpressAll(box) {
             box.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
           }
-          var MODE_SEL = (D && D.md) || "news";
+          var MODE_SEL = (D && D.pf) || "photo";
           if (D) {
             unpressAll(topicBox);
             String(D.tp || "").split("،").forEach(function (part) {
@@ -1516,7 +1620,7 @@
               rules_text: document.getElementById("rulesText").value.trim(),
               silence: c.silence, silenceFrom: c.silenceFrom, silenceTo: c.silenceTo,
               provider: c.provider, base_url: c.base_url, key: c.key,
-              content_mode: MODE_SEL
+              post_format: MODE_SEL
             };
             var payload = "";
             try { payload = JSON.stringify(up); } catch (e) { payload = ""; }
