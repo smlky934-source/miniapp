@@ -642,11 +642,20 @@
           </div>
           <h2>🎛 کنترل ربات</h2>
           <div class="field">
-            <span class="lbl">قالب پست</span>
+            <span class="lbl">قالب پست (هرکدوم رو می‌خوای روشن کن)</span>
             <div class="opt-cards" id="modeCards">
-              <button type="button" class="opt" data-mmode="text"><b>📝 پست متنی</b></button>
-              <button type="button" class="opt" data-mmode="photo"><b>🖼 پست عکس‌دار</b></button>
-              <button type="button" class="opt" data-mmode="both"><b>🔀 هر سه</b></button>
+              <button type="button" class="opt" data-fmt="text"><b>📝 پست متنی</b></button>
+              <button type="button" class="opt" data-fmt="photo"><b>🖼 پست عکس‌دار</b></button>
+              <button type="button" class="opt" data-fmt="video"><b>🎬 پست ویدیویی</b></button>
+            </div>
+            <div id="mVideoBox">
+              <span class="lbl">ویدیو از کجا بیاد؟</span>
+              <div class="opt-cards" id="mVsrcCards">
+                <button type="button" class="opt" data-vsrc="aparat"><b>آپارات</b></button>
+                <button type="button" class="opt" data-vsrc="instagram"><b>اینستاگرام</b></button>
+                <button type="button" class="opt" data-vsrc="youtube"><b>یوتیوب</b></button>
+              </div>
+              <input type="text" id="mVideoCustom" placeholder="یا آدرس سایت ویدیویی خودت رو بنویس (مثلاً namasha.com)" />
             </div>
             <p class="hint">قالب پست با «ذخیره تغییرات» در قدم بررسی اعمال می‌شه؛ یکی از صفحه‌های فرم رو باز کن و تا آخر برو.</p>
           </div>
@@ -713,20 +722,30 @@
         </div>
 
         <div class="field">
-          <span class="lbl">پست‌ها چجوری برن تو کانالت؟</span>
+          <span class="lbl">پست‌ها چجوری برن تو کانالت؟ (هرکدوم رو می‌خوای روشن کن؛ پست‌ها بینشون می‌چرخن)</span>
           <div class="opt-cards" id="formatCards">
-            <button type="button" class="opt" aria-pressed="false" data-pformat="text">
+            <button type="button" class="opt" aria-pressed="false" data-fmt="text">
               <b>📝 پست متنی</b>
-              <span>خبرها فقط به‌صورت متن می‌رن؛ بدون عکس و ویدیو.</span>
+              <span>فقط متن خبر می‌ره.</span>
             </button>
-            <button type="button" class="opt" aria-pressed="true" data-pformat="photo">
+            <button type="button" class="opt" aria-pressed="true" data-fmt="photo">
               <b>🖼 پست عکس‌دار</b>
-              <span>متن خبر همراه عکس خودِ خبر می‌ره؛ اگه خبر ویدیو داشته باشه (فایل مستقیم، آپارات، اینستاگرام یا یوتیوب) خودِ ویدیوش پست می‌شه.</span>
+              <span>متن خبر همراه عکس خودِ خبر می‌ره.</span>
             </button>
-            <button type="button" class="opt" aria-pressed="false" data-pformat="both">
-              <b>🔀 هر سه</b>
-              <span>یکی‌درمیان بین هر سه‌تا؛ یه پست متنی، یه پست با رسانه (عکس خبر، یا ویدیوش از آپارات، اینستا یا یوتیوب اگه داشته باشه).</span>
+            <button type="button" class="opt" aria-pressed="true" data-fmt="video">
+              <b>🎬 پست ویدیویی</b>
+              <span>خودِ ویدیوی خبر پست می‌شه؛ از کجا بیاد رو پایین انتخاب کن.</span>
             </button>
+          </div>
+          <div id="videoBox">
+            <span class="lbl">ویدیو از کجا بیاد؟</span>
+            <div class="opt-cards" id="vsrcCards">
+              <button type="button" class="opt" aria-pressed="true" data-vsrc="aparat"><b>آپارات</b></button>
+              <button type="button" class="opt" aria-pressed="true" data-vsrc="instagram"><b>اینستاگرام</b></button>
+              <button type="button" class="opt" aria-pressed="true" data-vsrc="youtube"><b>یوتیوب</b></button>
+            </div>
+            <input type="text" id="videoCustom" placeholder="یا آدرس سایت ویدیویی خودت رو بنویس (مثلاً namasha.com)" />
+            <p class="hint">فایل ویدیوی مستقیمِ خود خبر همیشه حسابه. اگه خبر ویدیو نداشت، عکسش می‌ره؛ اونم نبود، متن.</p>
           </div>
           <p class="hint">بعداً هم از بخش «مدیریت ربات» می‌تونی عوضش کنی، داش.</p>
         </div>
@@ -1094,20 +1113,75 @@
           if (e.key === "Enter") { e.preventDefault(); document.getElementById("addSource").click(); }
         });
 
-        /* ----- post format cards (single select) ----- */
-        var pformat = "photo";
-        document.getElementById("formatCards").addEventListener("click", function (e) {
-          var b = e.target.closest(".opt");
-          if (!b) return;
-          this.querySelectorAll(".opt").forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
-          b.setAttribute("aria-pressed", "true");
-          pformat = b.getAttribute("data-pformat");
+        /* ----- قالب پست: چندانتخابی (از 2026-12-02) -----
+           نوع‌های پست (متنی/عکس‌دار/ویدیویی) تکی روشن/خاموش می‌شن و پست‌ها
+           بین روشن‌ها می‌چرخن؛ «هر سه» دیگر گزینهٔ جدا نیست. ویدیو منبع جدا
+           دارد (آپارات/اینستا/یوتیوب + آدرس سایت خود مشتری). همین وضعیت بین
+           فرم فعال‌سازی و پنل مدیریت مشترکه و renderFmt هر دو جا را همگام نگه می‌دارد. */
+        var FMT_SEL = { text: false, photo: true, video: true };
+        var VSRC_SEL = { aparat: true, instagram: true, youtube: true };
+        var FMT_FA = { text: "پست متنی", photo: "پست عکس‌دار", video: "پست ویدیویی" };
+        var VSRC_FA = { aparat: "آپارات", instagram: "اینستاگرام", youtube: "یوتیوب" };
+        function formatsArr() { return ["text", "photo", "video"].filter(function (k) { return FMT_SEL[k]; }); }
+        function vsrcArr() { return ["aparat", "instagram", "youtube"].filter(function (k) { return VSRC_SEL[k]; }); }
+        function videoCustomVal() {
+          var a = document.getElementById("videoCustom");
+          var b = document.getElementById("mVideoCustom");
+          return ((a && a.value) || (b && b.value) || "").trim();
+        }
+        function derivedPostFormat() {
+          var f = formatsArr();
+          if (f.length === 1 && f[0] === "text") return "text";
+          if (f.length === 1 && f[0] === "photo") return "photo";
+          return "both";
+        }
+        function renderFmt() {
+          document.querySelectorAll("[data-fmt]").forEach(function (b) {
+            b.setAttribute("aria-pressed", FMT_SEL[b.getAttribute("data-fmt")] ? "true" : "false");
+          });
+          document.querySelectorAll("[data-vsrc]").forEach(function (b) {
+            b.setAttribute("aria-pressed", VSRC_SEL[b.getAttribute("data-vsrc")] ? "true" : "false");
+          });
+          ["videoBox", "mVideoBox"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.style.display = FMT_SEL.video ? "" : "none";
+          });
+        }
+        document.addEventListener("click", function (e) {
+          var bf = e.target.closest("[data-fmt]");
+          if (bf) {
+            var k = bf.getAttribute("data-fmt");
+            if (FMT_SEL[k] && formatsArr().length === 1) return;
+            FMT_SEL[k] = !FMT_SEL[k];
+            renderFmt();
+            return;
+          }
+          var bv = e.target.closest("[data-vsrc]");
+          if (bv) {
+            var k2 = bv.getAttribute("data-vsrc");
+            if (VSRC_SEL[k2] && vsrcArr().length === 1 && !videoCustomVal()) return;
+            VSRC_SEL[k2] = !VSRC_SEL[k2];
+            renderFmt();
+          }
+        });
+        ["videoCustom", "mVideoCustom"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener("input", function () {
+            var other = document.getElementById(id === "videoCustom" ? "mVideoCustom" : "videoCustom");
+            if (other && other.value !== el.value) other.value = el.value;
+          });
         });
         function pformatText() {
-          if (pformat === "text") return "پست متنی";
-          if (pformat === "both") return "هر سه (متنی، عکس و ویدیو، یکی‌درمیان)";
-          return "پست عکس‌دار";
+          var s = formatsArr().map(function (k) { return FMT_FA[k]; }).join(" + ");
+          if (FMT_SEL.video) {
+            var src = vsrcArr().map(function (k) { return VSRC_FA[k]; }).join("، ");
+            var vc = videoCustomVal();
+            if (vc) src = (src ? src + "، " : "") + vc;
+            if (src) s += " (ویدیو از: " + src + ")";
+          }
+          return s || "—";
         }
+        renderFmt();
 
         /* ----- tone cards (single select) ----- */
         var tone = "خودمانی، مسلط و ادمین‌طور";
@@ -1294,7 +1368,10 @@
           return {
             topics: selectedTexts(topicBox),
             sources: selectedTexts(sourceBox),
-            post_format: pformat,
+            post_format: derivedPostFormat(),
+            formats: formatsArr(),
+            video_sources: vsrcArr(),
+            video_custom: videoCustomVal(),
             channel: num || channelHandleVal(),
             link: num ? "—" : channelLinkVal(),
             tone: toneText(),
@@ -1378,6 +1455,7 @@
           var slim = {
             topics: c.topics, sources: c.sources, channel: c.channel,
             post_format: c.post_format,
+            formats: c.formats, video_sources: c.video_sources, video_custom: c.video_custom,
             tone: c.tone_mode === "auto" ? "" : c.tone, tone_mode: c.tone_mode,
             lenMin: c.lenMin, lenMax: c.lenMax,
             emoji: c.emoji, question: c.question,
@@ -1498,7 +1576,20 @@
           function unpressAll(box) {
             box.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
           }
-          var MODE_SEL = (D && D.pf) || "photo";
+          /* ----- پیش‌پرکردن قالب پست از اسنپ‌شات مدیریت ----- */
+          if (D && (D.fm || D.vs || D.vc !== undefined)) {
+            FMT_SEL = { text: false, photo: false, video: false };
+            (D.fm || []).forEach(function (k) { if (k in FMT_SEL) FMT_SEL[k] = true; });
+            if (!formatsArr().length) FMT_SEL.photo = true;
+            VSRC_SEL = { aparat: false, instagram: false, youtube: false };
+            (D.vs || []).forEach(function (k) { if (k in VSRC_SEL) VSRC_SEL[k] = true; });
+            if (!vsrcArr().length) { VSRC_SEL.aparat = true; VSRC_SEL.instagram = true; VSRC_SEL.youtube = true; }
+            var mvc0 = document.getElementById("mVideoCustom");
+            if (mvc0) mvc0.value = D.vc || "";
+            var svc0 = document.getElementById("videoCustom");
+            if (svc0) svc0.value = D.vc || "";
+            renderFmt();
+          }
           if (D) {
             unpressAll(topicBox);
             String(D.tp || "").split("،").forEach(function (part) {
@@ -1573,16 +1664,9 @@
             }
           });
 
-          /* ----- پنل کنترل: نوع محتوا و روشن/خاموش ----- */
-          document.querySelectorAll("#modeCards [data-mmode]").forEach(function (b) {
-            b.setAttribute("aria-pressed", b.getAttribute("data-mmode") === MODE_SEL ? "true" : "false");
-            b.addEventListener("click", function () {
-              MODE_SEL = b.getAttribute("data-mmode");
-              document.querySelectorAll("#modeCards [data-mmode]").forEach(function (x) {
-                x.setAttribute("aria-pressed", x === b ? "true" : "false");
-              });
-            });
-          });
+          /* ----- پنل کنترل: نوع محتوا و روشن/خاموش -----
+             (کارت‌های قالب پست در پنل، همان وضعیت مشترک فرم‌اند و با
+             هندلر سراسریِ data-fmt/data-vsrc + renderFmt همگام می‌مانند.) */
           var pa = document.getElementById("powerArea");
           if (D && D.p) pa.innerHTML = '<p class="hint">رباتت هنوز فعال نشده؛ اول منو تو کانالت ادمین کن.</p><button type="button" class="btn primary" data-action="check">🔍 بررسی ادمین بودن</button>';
           else if (D && !D.a) pa.innerHTML = '<p class="hint">رباتت الان متوقفه و پست نمی‌ذاره.</p><button type="button" class="btn primary" data-action="resume">▶️ فعال‌کردن ربات</button>';
@@ -1620,7 +1704,8 @@
               rules_text: document.getElementById("rulesText").value.trim(),
               silence: c.silence, silenceFrom: c.silenceFrom, silenceTo: c.silenceTo,
               provider: c.provider, base_url: c.base_url, key: c.key,
-              post_format: MODE_SEL
+              post_format: c.post_format,
+              formats: c.formats, video_sources: c.video_sources, video_custom: c.video_custom
             };
             var payload = "";
             try { payload = JSON.stringify(up); } catch (e) { payload = ""; }
