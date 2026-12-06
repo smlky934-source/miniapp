@@ -461,6 +461,17 @@
       }
       .btn.primary:active { transform: scale(0.99); }
       .btn:disabled { opacity: 0.5; cursor: default; }
+      /* دکمهٔ «برگشت به مدیریت» در حالت مدیریت: خط جدا و فاصلهٔ قطعی از
+         تیتر زیرش — روی گوشی وب‌ویو دکمهٔ اینلاین می‌چسبید به تیتر و
+         رویش می‌افتاد (گزارش مالک 2026-12-06، در همهٔ بخش‌ها). */
+      .btn.mback {
+        display: block;
+        width: fit-content;
+        margin: 0 0 16px;
+        margin-inline-end: auto;
+        position: relative;
+        z-index: 3;
+      }
 
       /* ---------- Summary ---------- */
       .sum { display: grid; gap: 0; }
@@ -638,7 +649,7 @@
         </div>
         <div id="mPanel" hidden>
           <div class="nav">
-            <button type="button" class="btn" id="mPanelBack">🔙 برگشت به مدیریت</button>
+            <button type="button" class="btn mback" id="mPanelBack">🔙 برگشت به مدیریت</button>
           </div>
           <h2>🎛 کنترل ربات</h2>
           <div class="field">
@@ -1687,7 +1698,7 @@
             var n = Number(p.getAttribute("data-step"));
             if (n >= 1 && n <= 6) {
               var back = document.createElement("button");
-              back.type = "button"; back.className = "btn"; back.textContent = "🔙 برگشت به مدیریت";
+              back.type = "button"; back.className = "btn mback"; back.textContent = "🔙 برگشت به مدیریت";
               back.addEventListener("click", showHome);
               p.insertBefore(back, p.firstChild);
             }
