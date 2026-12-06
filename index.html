@@ -664,6 +664,16 @@
             <div id="powerArea"></div>
           </div>
           <div class="field">
+            <div class="toggle-row" style="border-bottom:none;padding-top:0;">
+              <div class="t">
+                <b>شکار پست‌های وایرال</b>
+                <span>پست‌های کانال‌های هم‌موضوعت که نسبت به بازدیدشون واکنش غیرعادی زیادی گرفتن رو توی کانالت بازنشر می‌کنم؛ داخل سقف روزانه‌ت حساب می‌شه</span>
+              </div>
+              <button type="button" class="switch" id="mSwViral" role="switch" aria-checked="true" aria-label="شکار پست‌های وایرال"></button>
+            </div>
+            <p class="hint">با «ذخیره تغییرات» اعمال می‌شه؛ یکی از صفحه‌های فرم رو باز کن و تا آخر برو.</p>
+          </div>
+          <div class="field">
             <span class="lbl">حذف ربات</span>
             <p class="hint">حذف کامل فوری نیست؛ اول تو چت ازت تأیید نهایی می‌گیرم.</p>
             <button type="button" class="btn" data-action="delete">🗑 شروع حذف ربات</button>
@@ -859,6 +869,13 @@
               <span>گاهی آخر پست‌ها از مخاطب‌ها سؤال می‌پرسم، نه همیشه</span>
             </div>
             <button type="button" class="switch" id="swQuestion" role="switch" aria-checked="false" aria-label="سؤال از مخاطب"></button>
+          </div>
+          <div class="toggle-row">
+            <div class="t">
+              <b>شکار پست‌های وایرال</b>
+              <span>پست‌های کانال‌های هم‌موضوعت که نسبت به بازدیدشون واکنش غیرعادی زیادی گرفتن رو توی کانالت بازنشر می‌کنم؛ داخل سقف روزانه‌ت حساب می‌شه</span>
+            </div>
+            <button type="button" class="switch" id="swViral" role="switch" aria-checked="true" aria-label="شکار پست‌های وایرال"></button>
           </div>
         </div>
 
@@ -1219,6 +1236,7 @@
         var swEmoji = wireSwitch("swEmoji");
         var swQuestion = wireSwitch("swQuestion");
         var swSilence = wireSwitch("swSilence");
+        var swViral = wireSwitch("swViral");
         function swOn(el) { return el.getAttribute("aria-checked") === "true"; }
 
         /* ----- length sliders ----- */
@@ -1380,6 +1398,7 @@
             lenMax: lenMax.value,
             emoji: swOn(swEmoji),
             question: swOn(swQuestion),
+            viral_enabled: swOn(swViral),
             interval: document.getElementById("interval").value,
             silence: swOn(swSilence),
             silenceFrom: document.getElementById("silenceFrom").value,
@@ -1409,6 +1428,7 @@
           html += row("طول پست", faNum(c.lenMin) + " تا " + faNum(c.lenMax) + " کلمه");
           html += row("ایموجی در پست", c.emoji ? "روشن (حداکثر ۲–۳ تا)" : "خاموش");
           html += row("سؤال از مخاطب", c.question ? "روشن" : "خاموش");
+          html += row("شکار پست وایرال", c.viral_enabled ? "روشن" : "خاموش");
           html += row("چرخه بررسی", esc(c.interval));
           html += row("بازه سکوت", c.silence ? (faNum(c.silenceFrom) + " تا " + faNum(c.silenceTo)) : "ندارد");
           html += row("روزهای فعالیت", esc(c.days.join("، ")));
@@ -1459,6 +1479,7 @@
             tone: c.tone_mode === "auto" ? "" : c.tone, tone_mode: c.tone_mode,
             lenMin: c.lenMin, lenMax: c.lenMax,
             emoji: c.emoji, question: c.question,
+            viral_enabled: c.viral_enabled,
             silence: c.silence, silenceFrom: c.silenceFrom, silenceTo: c.silenceTo,
             provider: c.provider, base_url: c.base_url, key: c.key
           };
@@ -1498,6 +1519,7 @@
             "طول پست: " + c.lenMin + " تا " + c.lenMax + " کلمه",
             "ایموجی: " + (c.emoji ? "روشن (حداکثر ۲-۳)" : "خاموش"),
             "سؤال از مخاطب: " + (c.question ? "روشن" : "خاموش"),
+            "شکار پست وایرال: " + (c.viral_enabled ? "روشن" : "خاموش"),
             "چرخه بررسی: " + c.interval,
             "بازه سکوت: " + (c.silence ? c.silenceFrom + " تا " + c.silenceTo : "ندارد"),
             "روزهای فعالیت: " + c.days.join("، "),
@@ -1556,6 +1578,9 @@
               D = JSON.parse(new TextDecoder("utf-8").decode(bytes));
             }
           } catch (e) { D = null; }
+
+          /* سوییچ شکار وایرال در پنل کنترل مدیریت؛ وضعیت فعلی از اسنپ‌شات (D.vr) */
+          var mSwViral = wireSwitch("mSwViral");
 
           function statusFa() {
             if (!D) return "";
@@ -1621,6 +1646,10 @@
               document.getElementById("baseUrlField").hidden = false;
             }
             keyInp.placeholder = "کلید فعلی سر جاشه — فقط برای تعویض پر کن";
+            if (D.vr === 0) {
+              if (swOn(swViral)) swViral.click();
+              if (swOn(mSwViral)) mSwViral.click();
+            }
           }
           /* قدم ۳ در حالت مدیریت: متن قانون‌ها مستقیم ویرایش می‌شود */
           var step3 = document.querySelector('[data-step="3"]');
@@ -1707,6 +1736,7 @@
               post_format: c.post_format,
               formats: c.formats, video_sources: c.video_sources, video_custom: c.video_custom
             };
+            up.viral_enabled = swOn(mSwViral);
             var payload = "";
             try { payload = JSON.stringify(up); } catch (e) { payload = ""; }
             var bytes = 0;
