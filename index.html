@@ -584,6 +584,7 @@
       .success-head .ring { transform: rotate(-5deg); border: 2px dashed var(--ok); }
       .signature { text-align: center; color: var(--ink-soft); font-size: 0.8rem; margin: 30px 8px 0; }
     .vcustom-row{display:flex;gap:8px;margin-top:8px}.vcustom-row input{flex:1}.vcustom-row button{padding:0 18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.vcustom-chip{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0 6px;padding:4px 10px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-weight:700}.vcustom-chip button{background:none;border:none;color:inherit;cursor:pointer;font:inherit;padding:0 2px}#vcustomOk,#mVcustomOk{flex-wrap:wrap}
 </style>
     <!-- اسکریپت تلگرام عمداً این‌جا نیست: لود همزمانش از ایران صفحه را قفل
          می‌کرد؛ پایین صفحه async لود می‌شود و ارسال داده راه‌های جایگزین هم دارد. -->
@@ -767,9 +768,9 @@
           <div id="videoBox">
             <span class="lbl">ویدیو از کجا بیاد؟</span>
             <div class="opt-cards" id="vsrcCards">
-              <button type="button" class="opt" aria-pressed="true" data-vsrc="aparat"><b>آپارات</b></button>
-              <button type="button" class="opt" aria-pressed="true" data-vsrc="instagram"><b>اینستاگرام</b></button>
-              <button type="button" class="opt" aria-pressed="true" data-vsrc="youtube"><b>یوتیوب</b></button>
+              <button type="button" class="opt" aria-pressed="false" data-vsrc="aparat"><b>آپارات</b></button>
+              <button type="button" class="opt" aria-pressed="false" data-vsrc="instagram"><b>اینستاگرام</b></button>
+              <button type="button" class="opt" aria-pressed="false" data-vsrc="youtube"><b>یوتیوب</b></button>
               <button type="button" class="opt" data-vcustom aria-pressed="false"><b>🌐 منبع خودم</b></button>
             </div>
             <div class="vcustom-row" id="vcustomRow" hidden>
@@ -1158,16 +1159,13 @@
            دارد (آپارات/اینستا/یوتیوب + آدرس سایت خود مشتری). همین وضعیت بین
            فرم فعال‌سازی و پنل مدیریت مشترکه و renderFmt هر دو جا را همگام نگه می‌دارد. */
         var FMT_SEL = { text: false, photo: true, video: true };
-        var VSRC_SEL = { aparat: true, instagram: true, youtube: true };
+        var VSRC_SEL = { aparat: false, instagram: false, youtube: false };
         var FMT_FA = { text: "پست متنی", photo: "پست عکس‌دار", video: "پست ویدیویی" };
         var VSRC_FA = { aparat: "آپارات", instagram: "اینستاگرام", youtube: "یوتیوب" };
         function formatsArr() { return ["text", "photo", "video"].filter(function (k) { return FMT_SEL[k]; }); }
         function vsrcArr() { return ["aparat", "instagram", "youtube"].filter(function (k) { return VSRC_SEL[k]; }); }
-        function videoCustomVal() {
-          var a = document.getElementById("videoCustom");
-          var b = document.getElementById("mVideoCustom");
-          return ((a && a.value) || (b && b.value) || "").trim();
-        }
+        var VCUSTOM_LIST = [];
+        function videoCustomVal() { return VCUSTOM_LIST.join(", "); }
         function derivedPostFormat() {
           var f = formatsArr();
           if (f.length === 1 && f[0] === "text") return "text";
@@ -1198,7 +1196,6 @@
           var bv = e.target.closest("[data-vsrc]");
           if (bv) {
             var k2 = bv.getAttribute("data-vsrc");
-            if (VSRC_SEL[k2] && vsrcArr().length === 1 && !videoCustomVal() && !VCUSTOM_ON) return;
             VSRC_SEL[k2] = !VSRC_SEL[k2];
             renderFmt();
           }
@@ -1212,23 +1209,41 @@
             var el = document.getElementById(id);
             if (el) el.hidden = !VCUSTOM_ON;
           });
-          var vc = videoCustomVal();
           ["vcustomOk", "mVcustomOk"].forEach(function (id) {
             var el = document.getElementById(id);
-            if (el) { el.textContent = vc ? ("✓ منبع خودت اضافه شد: " + vc) : ""; el.style.display = vc ? "block" : "none"; }
+            if (!el) return;
+            el.innerHTML = "";
+            el.style.display = VCUSTOM_LIST.length ? "flex" : "none";
+            VCUSTOM_LIST.forEach(function (host) {
+              var chip = document.createElement("span");
+              chip.className = "vcustom-chip";
+              chip.textContent = "✓ " + host + " ";
+              var x = document.createElement("button");
+              x.type = "button"; x.textContent = "✕"; x.setAttribute("data-vcustom-del", host);
+              x.setAttribute("aria-label", "حذف " + host);
+              chip.appendChild(x);
+              el.appendChild(chip);
+            });
           });
         }
         document.addEventListener("click", function (e) {
           var bc = e.target.closest("[data-vcustom]");
           if (bc) {
-            if (VCUSTOM_ON && !vsrcArr().length) { showToast("حداقل یه منبع ویدیو لازم دارم؛ اول یکی از آپارات/اینستا/یوتیوب رو روشن کن"); return; }
             VCUSTOM_ON = !VCUSTOM_ON; renderVcustom(); return;
+          }
+          var del = e.target.closest("[data-vcustom-del]");
+          if (del) {
+            VCUSTOM_LIST = VCUSTOM_LIST.filter(function (h) { return h !== del.getAttribute("data-vcustom-del"); });
+            renderVcustom();
+            return;
           }
           if (e.target.id === "addVcustom" || e.target.id === "mAddVcustom") {
             var inp = document.getElementById(e.target.id === "addVcustom" ? "videoCustom" : "mVideoCustom");
-            var v = (inp.value || "").trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
+            var v = (inp.value || "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
             if (!v || v.indexOf(".") < 0) { showToast("آدرس سایت رو درست بنویس، مثلاً namasha.com"); return; }
-            ["videoCustom", "mVideoCustom"].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = v; });
+            if (VCUSTOM_LIST.indexOf(v) >= 0) { showToast("این منبع قبلاً اضافه شده"); return; }
+            VCUSTOM_LIST.push(v);
+            ["videoCustom", "mVideoCustom"].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ""; });
             VCUSTOM_ON = true; renderVcustom();
             showToast("منبع خودت اضافه شد ✓");
           }
@@ -1375,10 +1390,6 @@
             var s = IS_MANAGE ? true : selectedTexts(sourceBox).length > 0;
             document.getElementById("topicErr").classList.toggle("show", !t);
             document.getElementById("sourceErr").classList.toggle("show", !s);
-            if (t && s && FMT_SEL.video && !vsrcArr().length && !videoCustomVal()) {
-              showToast("برای پست ویدیویی حداقل یه منبع انتخاب کن یا آدرس سایت خودت رو با «افزودن» ثبت کن");
-              return false;
-            }
             return t && s;
           }
           if (n === 2) {
@@ -1666,12 +1677,8 @@
             if (!formatsArr().length) FMT_SEL.photo = true;
             VSRC_SEL = { aparat: false, instagram: false, youtube: false };
             (D.vs || []).forEach(function (k) { if (k in VSRC_SEL) VSRC_SEL[k] = true; });
-            if (!vsrcArr().length) { VSRC_SEL.aparat = true; VSRC_SEL.instagram = true; VSRC_SEL.youtube = true; }
-            var mvc0 = document.getElementById("mVideoCustom");
-            if (mvc0) mvc0.value = D.vc || "";
-            var svc0 = document.getElementById("videoCustom");
-            if (svc0) svc0.value = D.vc || "";
-            if (D.vc) VCUSTOM_ON = true;
+            VCUSTOM_LIST = String(D.vc || "").split(/[,،\s]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+            if (VCUSTOM_LIST.length) VCUSTOM_ON = true;
             renderFmt(); renderVcustom();
           }
           if (D) {
