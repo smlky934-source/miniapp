@@ -16,41 +16,41 @@
       @font-face { font-family: "Estedad"; src: url("Estedad-ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: swap; }
       @font-face { font-family: "Estedad"; src: url("Estedad-ExtraBold.woff2") format("woff2"); font-weight: 900; font-display: swap; }
       :root {
-        --bg: #f4f1ea;
-        --surface: #fffdf8;
-        --surface-2: #efe9db;
-        --ink: #1c1a15;
-        --ink-soft: #57503f;
-        --line: #ddd3bd;
-        --accent: #e8930c;
-        --accent-deep: #b96f00;
-        --accent-soft: #fbeed3;
-        --ok: #1e7d46;
-        --ok-soft: #e2f2e7;
+        --bg: #eef7f8;
+        --surface: #ffffff;
+        --surface-2: #dff2f2;
+        --ink: #082c50;
+        --ink-soft: #3d5a73;
+        --line: #bfe3e2;
+        --accent: #01a8a6;
+        --accent-deep: #07807f;
+        --accent-soft: #d7f4f2;
+        --ok: #0a9d8a;
+        --ok-soft: #dcf5ef;
         --bad: #b3372c;
         --bad-soft: #fbe7e4;
-        --chat-bg: #e9e2d0;
-        --bubble: #fffdf8;
-        --shadow: 0 10px 30px rgba(60, 45, 10, 0.12);
+        --chat-bg: #e3f1f2;
+        --bubble: #ffffff;
+        --shadow: 0 10px 30px rgba(8, 44, 80, 0.14);
         color-scheme: light;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #12100c;
-          --surface: #1d1a14;
-          --surface-2: #29241a;
-          --ink: #f3ecdc;
-          --ink-soft: #b3a888;
-          --line: #3a3325;
-          --accent: #f5a623;
-          --accent-deep: #f5a623;
-          --accent-soft: #3a2c10;
-          --ok: #4cc38a;
-          --ok-soft: #173527;
+          --bg: #06203c;
+          --surface: #0a2c4f;
+          --surface-2: #0f3a63;
+          --ink: #ffffff;
+          --ink-soft: #a8d8dc;
+          --line: #1c4d75;
+          --accent: #01cac8;
+          --accent-deep: #70d8d3;
+          --accent-soft: #0b3f57;
+          --ok: #2ee6c8;
+          --ok-soft: #0a3d3a;
           --bad: #ff8a7a;
-          --bad-soft: #3d1d18;
-          --chat-bg: #171410;
-          --bubble: #26221a;
+          --bad-soft: #3d1d2e;
+          --chat-bg: #071f38;
+          --bubble: #0f3a63;
           --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
           color-scheme: dark;
         }
@@ -139,7 +139,7 @@
         flex: 0 0 auto;
         border-radius: 50%;
         background: var(--accent);
-        color: #221a05;
+        color: #082c50;
         display: grid;
         place-items: center;
       }
@@ -385,7 +385,7 @@
       }
       .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
       .switch[aria-checked="true"]::after {
-        background: #fff8ea;
+        background: var(--accent-soft);
         /* دستگیره با inset-inline-start به انتهای خط می‌رود تا حاشیه دو طرف
            متقارن بماند (ترک ۵۲، دستگیره ۲۲، آفست ۴). عمداً transform نیست:
            علامت translateX در RTL برعکس می‌شود و دستگیره از ترک بیرون می‌زد. */
@@ -457,7 +457,7 @@
         flex: 1;
         background: var(--accent);
         border-color: var(--accent);
-        color: #221a05;
+        color: #082c50;
       }
       .btn.primary:active { transform: scale(0.99); }
       .btn:disabled { opacity: 0.5; cursor: default; }
@@ -499,7 +499,7 @@
         width: 28px; height: 28px;
         border-radius: 50%;
         background: var(--accent);
-        color: #221a05;
+        color: #082c50;
         font-weight: 900;
         display: grid;
         place-items: center;
@@ -560,9 +560,9 @@
         background: var(--accent-soft); color: var(--accent-deep);
         border: 2px dashed var(--accent-deep); border-radius: 10px;
         font-weight: 900; font-size: 0.8rem; padding: 3px 12px;
-        box-shadow: 2px 3px 0 rgba(60, 45, 10, 0.18);
+        box-shadow: 2px 3px 0 rgba(8, 44, 80, 0.18);
       }
-      .avatar { transform: rotate(-4deg); border: 2px solid #221a05; box-shadow: 3px 3px 0 rgba(60, 45, 10, 0.28); }
+      .avatar { transform: rotate(-4deg); border: 2px solid #082c50; box-shadow: 3px 3px 0 rgba(8, 44, 80, 0.28); }
       .panel { border-top: 6px solid var(--accent); }
       .progress .seg { height: 8px; }
       .progress .seg.done i { background: repeating-linear-gradient(45deg, var(--accent) 0 8px, var(--accent-deep) 8px 16px); }
@@ -1023,7 +1023,7 @@
           </div>
           <h2>یه قدم آخر مونده، داش! 🎉</h2>
           <p>این صفحه یعنی فرم رو بیرون از تلگرام باز کردی، واسه همین ثبت‌نومت خودکار نرفت. قدم ۲ پایین رو انجام بده تا ربات بیفته به کار.</p>
-          <p style="background:#fff3cd;border:1px solid #e6c34a;border-radius:10px;padding:10px 12px;margin-top:10px;">💡 <b>دفعه بعد:</b> فرم رو از دکمه آبی توی پیوی ربات باز کن؛ اون‌جا با یه تأیید، ثبت‌نومت همون لحظه کامل می‌شه و این قدم دستی رو نداری.</p>
+          <p style="background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;margin-top:10px;">💡 <b>دفعه بعد:</b> فرم رو از دکمه آبی توی پیوی ربات باز کن؛ اون‌جا با یه تأیید، ثبت‌نومت همون لحظه کامل می‌شه و این قدم دستی رو نداری.</p>
         </div>
 
         <ol class="next-steps">
