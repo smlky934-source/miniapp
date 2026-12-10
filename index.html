@@ -1198,7 +1198,7 @@
           var bv = e.target.closest("[data-vsrc]");
           if (bv) {
             var k2 = bv.getAttribute("data-vsrc");
-            if (VSRC_SEL[k2] && vsrcArr().length === 1 && !videoCustomVal()) return;
+            if (VSRC_SEL[k2] && vsrcArr().length === 1 && !videoCustomVal() && !VCUSTOM_ON) return;
             VSRC_SEL[k2] = !VSRC_SEL[k2];
             renderFmt();
           }
@@ -1220,7 +1220,10 @@
         }
         document.addEventListener("click", function (e) {
           var bc = e.target.closest("[data-vcustom]");
-          if (bc) { VCUSTOM_ON = !VCUSTOM_ON; renderVcustom(); return; }
+          if (bc) {
+            if (VCUSTOM_ON && !vsrcArr().length) { showToast("حداقل یه منبع ویدیو لازم دارم؛ اول یکی از آپارات/اینستا/یوتیوب رو روشن کن"); return; }
+            VCUSTOM_ON = !VCUSTOM_ON; renderVcustom(); return;
+          }
           if (e.target.id === "addVcustom" || e.target.id === "mAddVcustom") {
             var inp = document.getElementById(e.target.id === "addVcustom" ? "videoCustom" : "mVideoCustom");
             var v = (inp.value || "").trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -1372,6 +1375,10 @@
             var s = IS_MANAGE ? true : selectedTexts(sourceBox).length > 0;
             document.getElementById("topicErr").classList.toggle("show", !t);
             document.getElementById("sourceErr").classList.toggle("show", !s);
+            if (t && s && FMT_SEL.video && !vsrcArr().length && !videoCustomVal()) {
+              showToast("برای پست ویدیویی حداقل یه منبع انتخاب کن یا آدرس سایت خودت رو با «افزودن» ثبت کن");
+              return false;
+            }
             return t && s;
           }
           if (n === 2) {
