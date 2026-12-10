@@ -583,7 +583,8 @@
       .next-steps .n { transform: rotate(-4deg); border-radius: 38% 62% 55% 45% / 48% 42% 58% 52%; }
       .success-head .ring { transform: rotate(-5deg); border: 2px dashed var(--ok); }
       .signature { text-align: center; color: var(--ink-soft); font-size: 0.8rem; margin: 30px 8px 0; }
-    </style>
+    .vcustom-row{display:flex;gap:8px;margin-top:8px}.vcustom-row input{flex:1}.vcustom-row button{padding:0 18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+</style>
     <!-- اسکریپت تلگرام عمداً این‌جا نیست: لود همزمانش از ایران صفحه را قفل
          می‌کرد؛ پایین صفحه async لود می‌شود و ارسال داده راه‌های جایگزین هم دارد. -->
 
@@ -665,8 +666,13 @@
                 <button type="button" class="opt" data-vsrc="aparat"><b>آپارات</b></button>
                 <button type="button" class="opt" data-vsrc="instagram"><b>اینستاگرام</b></button>
                 <button type="button" class="opt" data-vsrc="youtube"><b>یوتیوب</b></button>
+                <button type="button" class="opt" data-vcustom aria-pressed="false"><b>🌐 منبع خودم</b></button>
               </div>
-              <input type="text" id="mVideoCustom" placeholder="یا آدرس سایت ویدیویی خودت رو بنویس (مثلاً namasha.com)" />
+              <div class="vcustom-row" id="mVcustomRow" hidden>
+                <input type="text" id="mVideoCustom" class="ltr" placeholder="آدرس سایت ویدیویی خودت (مثلاً namasha.com)" />
+                <button type="button" id="mAddVcustom">افزودن</button>
+              </div>
+              <p class="ok-note" id="mVcustomOk"></p>
             </div>
             <p class="hint">قالب پست با «ذخیره تغییرات» در قدم بررسی اعمال می‌شه؛ یکی از صفحه‌های فرم رو باز کن و تا آخر برو.</p>
           </div>
@@ -764,8 +770,13 @@
               <button type="button" class="opt" aria-pressed="true" data-vsrc="aparat"><b>آپارات</b></button>
               <button type="button" class="opt" aria-pressed="true" data-vsrc="instagram"><b>اینستاگرام</b></button>
               <button type="button" class="opt" aria-pressed="true" data-vsrc="youtube"><b>یوتیوب</b></button>
+              <button type="button" class="opt" data-vcustom aria-pressed="false"><b>🌐 منبع خودم</b></button>
             </div>
-            <input type="text" id="videoCustom" placeholder="یا آدرس سایت ویدیویی خودت رو بنویس (مثلاً namasha.com)" />
+            <div class="vcustom-row" id="vcustomRow" hidden>
+              <input type="text" id="videoCustom" class="ltr" placeholder="آدرس سایت ویدیویی خودت (مثلاً namasha.com)" />
+              <button type="button" id="addVcustom">افزودن</button>
+            </div>
+            <p class="ok-note" id="vcustomOk"></p>
             <p class="hint">فایل ویدیوی مستقیمِ خود خبر همیشه حسابه. اگه خبر ویدیو نداشت، عکسش می‌ره؛ اونم نبود، متن.</p>
           </div>
           <p class="hint">بعداً هم از بخش «مدیریت ربات» می‌تونی عوضش کنی.</p>
@@ -1192,6 +1203,33 @@
             renderFmt();
           }
         });
+        var VCUSTOM_ON = false;
+        function renderVcustom() {
+          document.querySelectorAll("[data-vcustom]").forEach(function (b) {
+            b.setAttribute("aria-pressed", VCUSTOM_ON ? "true" : "false");
+          });
+          ["vcustomRow", "mVcustomRow"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.hidden = !VCUSTOM_ON;
+          });
+          var vc = videoCustomVal();
+          ["vcustomOk", "mVcustomOk"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) { el.textContent = vc ? ("✓ منبع خودت اضافه شد: " + vc) : ""; el.style.display = vc ? "block" : "none"; }
+          });
+        }
+        document.addEventListener("click", function (e) {
+          var bc = e.target.closest("[data-vcustom]");
+          if (bc) { VCUSTOM_ON = !VCUSTOM_ON; renderVcustom(); return; }
+          if (e.target.id === "addVcustom" || e.target.id === "mAddVcustom") {
+            var inp = document.getElementById(e.target.id === "addVcustom" ? "videoCustom" : "mVideoCustom");
+            var v = (inp.value || "").trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
+            if (!v || v.indexOf(".") < 0) { showToast("آدرس سایت رو درست بنویس، مثلاً namasha.com"); return; }
+            ["videoCustom", "mVideoCustom"].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = v; });
+            VCUSTOM_ON = true; renderVcustom();
+            showToast("منبع خودت اضافه شد ✓");
+          }
+        });
         ["videoCustom", "mVideoCustom"].forEach(function (id) {
           var el = document.getElementById(id);
           if (el) el.addEventListener("input", function () {
@@ -1210,6 +1248,8 @@
           return s || "—";
         }
         renderFmt();
+        if (videoCustomVal()) VCUSTOM_ON = true;
+        renderVcustom();
 
         /* ----- tone cards (single select) ----- */
         var tone = "خودمانی، مسلط و ادمین‌طور";
@@ -1624,7 +1664,8 @@
             if (mvc0) mvc0.value = D.vc || "";
             var svc0 = document.getElementById("videoCustom");
             if (svc0) svc0.value = D.vc || "";
-            renderFmt();
+            if (D.vc) VCUSTOM_ON = true;
+            renderFmt(); renderVcustom();
           }
           if (D) {
             unpressAll(topicBox);
